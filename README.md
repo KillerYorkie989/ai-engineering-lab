@@ -133,6 +133,79 @@ AI-generated recommendations are independently evaluated before implementation. 
 - AI evaluation and observability
 - Continuous integration and deployment
 
+## AI Provider Integration
+
+The AI Engineering Lab uses a provider-independent architecture that separates HTTP routing, request validation, business logic, configuration, and AI provider implementations.
+
+### Supported Providers
+
+| Provider | Status |
+|---|---|
+| Mock | Implemented |
+| OpenAI | Planned |
+| Anthropic | Planned |
+
+The mock provider generates deterministic responses without requiring external API calls or API credentials.
+
+### Configuration
+
+The application supports the `AI_PROVIDER` environment variable. If no value is provided, the application defaults to `mock`.
+
+Unsupported providers raise an explicit configuration error.
+
+Start the application:
+
+```bash
+AI_PROVIDER=mock uv run uvicorn ai_engineering_lab.main:app --app-dir src
+```
+
+### Generate Endpoint
+
+`POST /generate`
+
+Example request:
+
+```json
+{
+  "prompt": "Explain Python."
+}
+```
+
+Example response:
+
+```json
+{
+  "response": "Mock response: Explain Python.",
+  "provider": "mock"
+}
+```
+
+Prompts must contain between 1 and 2,000 characters. Invalid requests return HTTP 422.
+
+### Automated Testing
+
+The application currently contains 62 automated tests covering API functionality, provider implementations, request validation, service logic, configuration, and provider creation.
+
+Run the test suite:
+
+```bash
+uv run pytest -q
+```
+
+Run code quality checks:
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+```
+
+### Security
+
+API credentials and local environment files must never be committed to source control. The `.env.example` file documents available configuration without exposing secrets.
+
+### Known Issues
+
+The current FastAPI test client produces a Starlette dependency deprecation warning. This does not prevent the automated test suite from passing.
 ## Author
 
 Keith York
