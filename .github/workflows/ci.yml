@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  AI_PROVIDER: mock
+  OPENAI_API_KEY: ""
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.13"
+      - name: Install dependencies from lockfile
+        run: uv sync --locked
+      - name: Ruff lint
+        run: uv run ruff check .
+      - name: Ruff format check
+        run: uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest -q
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t ai-engineering-lab:ci .
+      - name: Start container in mock mode
+        run: |
+          docker run -d --name smoke -e AI_PROVIDER=mock -p 8000:8000 ai-engineering-lab:ci
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              echo "healthy after attempt $i"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Application did not become healthy" >&2
+          exit 1
+      - name: Smoke test endpoints
+        run: |
+          set -euo pipefail
+          curl -fsS http://127.0.0.1:8000/health | python3 -c 'import json,sys; assert json.load(sys.stdin) == {"status": "healthy"}'
+          curl -fsS -o /dev/null http://127.0.0.1:8000/playground
+          curl -fsS -X POST http://127.0.0.1:8000/generate \
+            -H 'Content-Type: application/json' \
+            -d '{"prompt": "smoke test"}' \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["provider"] == "mock", d; assert d["response"] == "Mock response: smoke test", d; print("mock generation verified")'
+      - name: Print container logs on failure
+        if: failure()
+        run: docker logs smoke || true
+      - name: Clean up container
+        if: always()
+        run: docker rm -f smoke || true
