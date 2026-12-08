@@ -1,5 +1,8 @@
 # AI Engineering Lab
 
+> ### [Try the Live Demo](https://keith-ai-data-analyst.streamlit.app/)
+> The public demo runs in mock mode on synthetic sample data. No API key or credentials are required.
+
 A FastAPI service and web playground for provider-agnostic LLM text generation, with per-request token usage, estimated cost, and defensive error handling. Built as a hands-on portfolio project for AI application engineering work.
 
 Runs in **mock mode by default**: no API key or network access required.
@@ -125,6 +128,13 @@ AI_PROVIDER=mock OPENAI_API_KEY="" uv run pytest -q
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same checks on every push and pull request from `uv.lock`, in mock mode with read-only permissions and no credentials.
+
+## Status
+
+- **Public Streamlit deployment:** live at https://keith-ai-data-analyst.streamlit.app/ in mock mode, using synthetic sample data. No API credentials are required.
+- **GitHub Actions:** the CI workflow's lint and test job (`ruff check`, `ruff format --check`, `pytest`) passed on `main`.
+- **Live OpenAI integration: unverified.** The `openai` provider is implemented and covered by automated tests that make no live API calls. It has not been verified against the live OpenAI API.
+- **Docker:** the image and CI smoke test are defined in the repo, but local Docker verification has not been confirmed.
 
 ## Known limitations
 
