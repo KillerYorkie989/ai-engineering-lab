@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Engineering Lab Playground</title>
+  <link rel="stylesheet" href="/playground/static/style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>AI Engineering Lab</h1>
+        <p class="subtitle">A playground for the FastAPI <code>/generate</code> endpoint: provider-agnostic, with real token usage and cost reporting.</p>
+      </div>
+      <div class="badges">
+        <span class="badge" id="health-badge" data-state="checking">Backend: checking</span>
+        <span class="badge" id="provider-badge">Provider: N/A</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <label for="prompt" class="label">Prompt</label>
+      <textarea id="prompt" maxlength="2000" rows="6" placeholder="Ask something..."></textarea>
+      <div class="row">
+        <div class="examples" aria-label="Example prompts">
+          <button type="button" class="chip" data-prompt="Explain how to find the top 5 customers by revenue with a SQL query that joins orders and customers, and how to check the query plan for performance issues.">SQL analysis</button>
+          <button type="button" class="chip" data-prompt="Describe a media workflow that ingests video uploads, transcodes them, extracts metadata and publishes them, and where an AI model could add value.">Media workflows</button>
+          <button type="button" class="chip" data-prompt="Explain how an AI agent decides when to call tools, and list the main failure modes to guard against in production.">AI agents</button>
+        </div>
+        <span id="counter" class="counter">0 / 2000</span>
+      </div>
+      <div class="actions">
+        <button type="button" id="generate" class="btn primary">Generate response</button>
+        <button type="button" id="clear" class="btn">Clear</button>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div class="row">
+        <h2>Response</h2>
+        <button type="button" id="copy" class="btn small" disabled>Copy response</button>
+      </div>
+      <p id="status" class="status" data-state="idle">Enter a prompt and press Generate.</p>
+      <pre id="output" class="output" hidden></pre>
+    </section>
+
+    <section class="card">
+      <h2>Request metrics</h2>
+      <dl class="metrics">
+        <div><dt>Provider</dt><dd id="m-provider">N/A</dd></div>
+        <div><dt>Input tokens</dt><dd id="m-input">N/A</dd></div>
+        <div><dt>Output tokens</dt><dd id="m-output">N/A</dd></div>
+        <div><dt>Total tokens</dt><dd id="m-total">N/A</dd></div>
+        <div><dt>Estimated cost</dt><dd id="m-cost">N/A</dd></div>
+        <div><dt>Duration (client)</dt><dd id="m-duration">N/A</dd></div>
+      </dl>
+    </section>
+  </main>
+  <script src="/playground/static/app.js"></script>
+</body>
+</html>

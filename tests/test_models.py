@@ -34,6 +34,12 @@ def test_generate_response_serialization() -> None:
     assert response.model_dump() == {
         "response": "Example response",
         "provider": "mock",
+        "usage": {
+            "input_tokens": None,
+            "output_tokens": None,
+            "total_tokens": None,
+        },
+        "estimated_cost_usd": None,
     }
 
 

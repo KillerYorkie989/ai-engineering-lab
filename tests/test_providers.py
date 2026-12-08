@@ -10,7 +10,7 @@ def test_mock_provider_generates_response() -> None:
 
     result = provider.generate(prompt)
 
-    assert result == "Mock response: Hello, AI!"
+    assert result.text == "Mock response: Hello, AI!"
 
 
 @pytest.mark.parametrize(
@@ -27,7 +27,15 @@ def test_mock_provider_handles_different_prompts(prompt: str, expected: str) -> 
 
     result = provider.generate(prompt)
 
-    assert result == expected
+    assert result.text == expected
+
+
+def test_mock_provider_reports_no_usage() -> None:
+    result = MockProvider().generate("Hi")
+
+    assert result.usage.input_tokens is None
+    assert result.usage.output_tokens is None
+    assert result.usage.total_tokens is None
 
 
 def test_mock_provider_implements_interface() -> None:
@@ -36,7 +44,7 @@ def test_mock_provider_implements_interface() -> None:
 
     result = provider.generate(prompt)
 
-    assert isinstance(result, str)
+    assert isinstance(result.text, str)
 
 
 def test_ai_provider_cannot_be_instantiated() -> None:
